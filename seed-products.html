@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seed Products - Smart Shopper AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .info-box {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+        
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .button:active {
+            transform: translateY(0);
+        }
+        
+        .button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .status.loading {
+            display: block;
+            background: #e3f2fd;
+            color: #1976d2;
+            border: 1px solid #90caf9;
+        }
+        
+        .status.success {
+            display: block;
+            background: #e8f5e9;
+            color: #388e3c;
+            border: 1px solid #81c784;
+        }
+        
+        .status.error {
+            display: block;
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ef5350;
+        }
+        
+        .progress {
+            margin-top: 10px;
+            height: 6px;
+            background: #ddd;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .products-list {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-size: 12px;
+        }
+        
+        .product-item {
+            padding: 5px 0;
+            color: #666;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .product-item.success::before {
+            content: '✓ ';
+            color: #4caf50;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📦 Seed Electronic Products</h1>
+        <p class="subtitle">Add 29 electronic devices to your Supabase database</p>
+        
+        <div class="info-box">
+            <strong>What this does:</strong><br>
+            This tool will insert 29 electronic products (phones, tablets, watches, laptops, audio equipment, and monitors) into your Smart Shopper AI database.
+        </div>
+        
+        <button class="button" id="seedBtn" onclick="seedProducts()">
+            🚀 Start Seeding Products
+        </button>
+        
+        <div class="status" id="status">
+            <div id="statusText"></div>
+            <div class="progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="products-list" id="productsList"></div>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://vyixnxhjhwrcsbidehvj.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ5aXhueGhqaHdyY3NiaWRlaHZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYwNDQzNDIsImV4cCI6MjA5MTYyMDM0Mn0.sBlXbX-rVE4NbZIZDxhS1o3wJC3AE88iVzFMwGJjeVs';
+
+        const products = [
+            { slug: "iphone-15-pro", title: "iPhone 15 Pro", brand: "Apple", category: "Phones", description: "Premium smartphone with A17 Pro chip", images: ["https://www.apple.com/newsroom/images/product/iphone/standard/Apple-iPhone-15-Pro-lineup-hero-220923.jpg.large.jpg"], current_price: 999.99, currency: "USD", specs: {processor:"A17 Pro",memory:"6GB",storage:"128GB/256GB/512GB/1TB",display:"6.1 inch Super Retina XDR",camera:"48MP Pro",battery:"3200mAh"}, rating: 4.8, review_count: 2541, availability: "in_stock", merchant_name: "Apple Store", product_url: "https://www.apple.com/iphone-15-pro" },
+            { slug: "samsung-galaxy-s24", title: "Samsung Galaxy S24 Ultra", brand: "Samsung", category: "Phones", description: "Flagship Android phone with Snapdragon 8 Gen 3", images: ["https://images.samsung.com/us/smartphones/galaxy-s24/images/galaxy-s24-hero.jpg"], current_price: 1299.99, currency: "USD", specs: {processor:"Snapdragon 8 Gen 3",memory:"12GB",storage:"256GB/512GB",display:"6.8 inch Dynamic AMOLED",camera:"200MP",battery:"5000mAh"}, rating: 4.7, review_count: 1823, availability: "in_stock", merchant_name: "Samsung Official", product_url: "https://www.samsung.com/us/mobile/phones/" },
+            { slug: "google-pixel-8", title: "Google Pixel 8 Pro", brand: "Google", category: "Phones", description: "AI-powered smartphone", images: ["https://lh3.googleusercontent.com/T0N8RzjUs0n-fJLwXfNqFD01_84iFkVPAMBJBl8N3l0M0EQcXlVblbngQV1Ny1Uyj3sDNjPSKPz6CwJf1CEr=rw"], current_price: 899.99, currency: "USD", specs: {processor:"Google Tensor G3",memory:"12GB",storage:"128GB/256GB/512GB",display:"6.7 inch QHD OLED",camera:"50MP+48MP",battery:"5000mAh"}, rating: 4.6, review_count: 1567, availability: "in_stock", merchant_name: "Google Store", product_url: "https://store.google.com/us/product/pixel_8_pro" },
+            { slug: "xiaomi-13-ultra", title: "Xiaomi 13 Ultra", brand: "Xiaomi", category: "Phones", description: "Professional camera smartphone with Leica optics", images: ["https://i.gsm.ua/img/iphone11-1.jpg"], current_price: 699.99, currency: "USD", specs: {processor:"Snapdragon 8 Gen 2",memory:"12GB",storage:"256GB/512GB",display:"6.73 inch AMOLED",camera:"50MP Ultra",battery:"5000mAh"}, rating: 4.5, review_count: 945, availability: "in_stock", merchant_name: "Xiaomi Global", product_url: "https://www.mi.com/" },
+            { slug: "oneplus-12", title: "OnePlus 12", brand: "OnePlus", category: "Phones", description: "Fast and smooth Android flagship", images: ["https://oasis.opstatics.com/content/dam/oasis/page/2023/in/product/12/hero.png"], current_price: 799.99, currency: "USD", specs: {processor:"Snapdragon 8 Gen 3",memory:"12GB",storage:"256GB",display:"6.82 inch AMOLED",camera:"50MP+48MP",battery:"5400mAh"}, rating: 4.5, review_count: 1234, availability: "in_stock", merchant_name: "OnePlus Store", product_url: "https://www.oneplus.com/" },
+            { slug: "motorola-edge-50-pro", title: "Motorola Edge 50 Pro", brand: "Motorola", category: "Phones", description: "Clean Android experience", images: ["https://motorola.com/us/smartphones/edge-50-pro.jpg"], current_price: 649.99, currency: "USD", specs: {processor:"Snapdragon 8 Gen 3",memory:"12GB",storage:"256GB",display:"6.7 inch AMOLED",camera:"50MP+50MP",battery:"4500mAh"}, rating: 4.4, review_count: 856, availability: "in_stock", merchant_name: "Motorola", product_url: "https://www.motorola.com/" },
+            { slug: "ipad-pro-12-inch", title: "iPad Pro 12.9-inch", brand: "Apple", category: "Tablets", description: "Professional tablet with M2 chip", images: ["https://www.apple.com/newsroom/images/2024/05/apple-unveils-the-redesigned-11-inch-and-all-new-13-inch-ipad-air-with-m2/article/Apple-iPad-Air-hero-240507_big.jpg.large.jpg"], current_price: 1299.99, currency: "USD", specs: {processor:"M2",memory:"8GB/16GB",storage:"128GB/256GB/512GB/1TB/2TB",display:"12.9 inch XDR",camera:"12MP+10MP",battery:"10000mAh"}, rating: 4.8, review_count: 2100, availability: "in_stock", merchant_name: "Apple Store", product_url: "https://www.apple.com/ipad-pro" },
+            { slug: "samsung-galaxy-tab-s10", title: "Samsung Galaxy Tab S10 Ultra", brand: "Samsung", category: "Tablets", description: "Premium Android tablet", images: ["https://images.samsung.com/us/tablets/galaxy-tab-s10-ultra.jpg"], current_price: 1199.99, currency: "USD", specs: {processor:"Snapdragon 8 Gen 3",memory:"12GB",storage:"256GB/512GB",display:"14.6 inch Dynamic AMOLED",camera:"13MP+8MP",battery:"11200mAh"}, rating: 4.6, review_count: 1456, availability: "in_stock", merchant_name: "Samsung Official", product_url: "https://www.samsung.com/us/tablets/" },
+            { slug: "ipad-air-11-inch", title: "iPad Air 11-inch", brand: "Apple", category: "Tablets", description: "Versatile tablet with M2 chip", images: ["https://www.apple.com/newsroom/images/2024/05/apple-unveils-the-redesigned-11-inch-and-all-new-13-inch-ipad-air-with-m2/article/Apple-iPad-Air-hero-240507_big.jpg.large.jpg"], current_price: 799.99, currency: "USD", specs: {processor:"M2",memory:"8GB/16GB",storage:"128GB/256GB/512GB/1TB",display:"11 inch Liquid Retina",camera:"12MP+12MP",battery:"7000mAh"}, rating: 4.7, review_count: 1834, availability: "in_stock", merchant_name: "Apple Store", product_url: "https://www.apple.com/ipad-air" },
+            { slug: "lenovo-tab-p12-pro", title: "Lenovo Tab P12 Pro", brand: "Lenovo", category: "Tablets", description: "Productivity tablet", images: ["https://lenovo.com/tablet-p12-pro.jpg"], current_price: 699.99, currency: "USD", specs: {processor:"Snapdragon 8+ Gen 1",memory:"12GB",storage:"256GB/512GB",display:"12.6 inch OLED",camera:"13MP+13MP",battery:"10100mAh"}, rating: 4.5, review_count: 923, availability: "in_stock", merchant_name: "Lenovo", product_url: "https://www.lenovo.com/" },
+            { slug: "xiaomi-pad-6s-pro", title: "Xiaomi Pad 6S Pro", brand: "Xiaomi", category: "Tablets", description: "Affordable high-performance tablet", images: ["https://i.gsm.ua/tablet.jpg"], current_price: 499.99, currency: "USD", specs: {processor:"Snapdragon 8+ Gen 1",memory:"12GB",storage:"256GB/512GB",display:"12.4 inch IPS LCD",camera:"13MP+20MP",battery:"10000mAh"}, rating: 4.4, review_count: 745, availability: "in_stock", merchant_name: "Xiaomi Global", product_url: "https://www.mi.com/" },
+            { slug: "apple-watch-ultra-2", title: "Apple Watch Ultra 2", brand: "Apple", category: "Watches", description: "Premium smartwatch", images: ["https://www.apple.com/newsroom/images/product/watch/standard/Apple-Watch-Ultra-2-hero-220920.jpg.large.jpg"], current_price: 799.99, currency: "USD", specs: {processor:"S9",display:"2.0 inch Retina",battery:"36 hours",water_resistance:"100m",colors:"Titanium"}, rating: 4.8, review_count: 1923, availability: "in_stock", merchant_name: "Apple Store", product_url: "https://www.apple.com/apple-watch-ultra" },
+            { slug: "samsung-galaxy-watch-6", title: "Samsung Galaxy Watch 6 Classic", brand: "Samsung", category: "Watches", description: "Elegant smartwatch", images: ["https://images.samsung.com/us/wearables/galaxy-watch-6.jpg"], current_price: 399.99, currency: "USD", specs: {processor:"Exynos",display:"1.4 inch AMOLED",battery:"40 hours",water_resistance:"50m",colors:"Black/Silver"}, rating: 4.6, review_count: 1567, availability: "in_stock", merchant_name: "Samsung Official", product_url: "https://www.samsung.com/us/wearables/" },
+            { slug: "garmin-epix-gen-2", title: "Garmin Epix Gen 2", brand: "Garmin", category: "Watches", description: "Sports watch with AMOLED", images: ["https://garmin.com/watch-epix.jpg"], current_price: 599.99, currency: "USD", specs: {display:"1.3 inch AMOLED",battery:"11 days",gps:"Multi-band",water_resistance:"100m",sports_modes:"170+"}, rating: 4.7, review_count: 1234, availability: "in_stock", merchant_name: "Garmin", product_url: "https://www.garmin.com/" },
+            { slug: "fitbit-sense-2", title: "Fitbit Sense 2", brand: "Google", category: "Watches", description: "Health-focused smartwatch", images: ["https://fitbit.com/sense-2.jpg"], current_price: 299.99, currency: "USD", specs: {display:"AMOLED",battery:"6+ days",health_features:"ECG/SpO2/Stress",water_resistance:"50m",colors:"Black/White/Gold"}, rating: 4.5, review_count: 945, availability: "in_stock", merchant_name: "Google Store", product_url: "https://www.fitbit.com/" },
+            { slug: "xiaomi-watch-s1-pro", title: "Xiaomi Watch S1 Pro", brand: "Xiaomi", category: "Watches", description: "Affordable smartwatch", images: ["https://xiaomi.com/watch-s1-pro.jpg"], current_price: 199.99, currency: "USD", specs: {display:"1.43 inch AMOLED",battery:"12 days",gps:"Dual-band",water_resistance:"50m",colors:"Black/Silver"}, rating: 4.4, review_count: 723, availability: "in_stock", merchant_name: "Xiaomi Global", product_url: "https://www.mi.com/" },
+            { slug: "macbook-pro-16", title: "MacBook Pro 16-inch M3 Max", brand: "Apple", category: "Laptops", description: "Powerful laptop for professionals", images: ["https://www.apple.com/newsroom/images/product/macbook-pro/standard/Apple-MacBook-Pro-M3-Max-16-inch-2023_hero.jpg.large.jpg"], current_price: 3499.99, currency: "USD", specs: {processor:"M3 Max",memory:"36GB/48GB",storage:"512GB/1TB/2TB/4TB",display:"16 inch Liquid Retina XDR",gpu:"30-core GPU",battery:"17 hours"}, rating: 4.9, review_count: 2456, availability: "in_stock", merchant_name: "Apple Store", product_url: "https://www.apple.com/macbook-pro" },
+            { slug: "dell-xps-17", title: "Dell XPS 17 (9730)", brand: "Dell", category: "Laptops", description: "Premium laptop", images: ["https://dell.com/xps-17.jpg"], current_price: 2599.99, currency: "USD", specs: {processor:"Intel Core i9 13th Gen",memory:"32GB",storage:"1TB SSD",display:"17 inch InfinityEdge FHD+",gpu:"RTX 4080",battery:"Dual battery"}, rating: 4.7, review_count: 1834, availability: "in_stock", merchant_name: "Dell", product_url: "https://www.dell.com/" },
+            { slug: "lenovo-thinkpad-x1-carbon", title: "Lenovo ThinkPad X1 Carbon Gen 11", brand: "Lenovo", category: "Laptops", description: "Business laptop", images: ["https://lenovo.com/thinkpad-x1-carbon.jpg"], current_price: 1799.99, currency: "USD", specs: {processor:"Intel Core i7 13th Gen",memory:"16GB/32GB",storage:"512GB/1TB SSD",display:"14 inch FHD+",gpu:"Iris Xe",battery:"24 hours"}, rating: 4.6, review_count: 1567, availability: "in_stock", merchant_name: "Lenovo", product_url: "https://www.lenovo.com/" },
+            { slug: "asus-vivobook-pro-16", title: "ASUS VivoBook Pro 16 OLED", brand: "ASUS", category: "Laptops", description: "Creative laptop", images: ["https://asus.com/vivobook-pro.jpg"], current_price: 1499.99, currency: "USD", specs: {processor:"Intel Core i9 13th Gen",memory:"32GB DDR5",storage:"1TB SSD",display:"16 inch OLED",gpu:"RTX 4060",battery:"12 hours"}, rating: 4.5, review_count: 1245, availability: "in_stock", merchant_name: "ASUS", product_url: "https://www.asus.com/" },
+            { slug: "hp-spectre-x360", title: "HP Spectre x360 14-ea0000", brand: "HP", category: "Laptops", description: "2-in-1 laptop", images: ["https://hp.com/spectre-x360.jpg"], current_price: 1799.99, currency: "USD", specs: {processor:"Intel Core i7 13th Gen",memory:"32GB",storage:"1TB SSD",display:"14 inch 3K OLED Touch",gpu:"RTX 4060",battery:"15+ hours"}, rating: 4.6, review_count: 1123, availability: "in_stock", merchant_name: "HP", product_url: "https://www.hp.com/" },
+            { slug: "msi-stealth-17-studio", title: "MSI Stealth 17 Studio", brand: "MSI", category: "Laptops", description: "Creative laptop", images: ["https://msi.com/stealth-17.jpg"], current_price: 2799.99, currency: "USD", specs: {processor:"Intel Core i9 13th Gen",memory:"48GB DDR5",storage:"2TB SSD",display:"17 inch 4K OLED",gpu:"RTX 4090",battery:"8 hours"}, rating: 4.7, review_count: 934, availability: "in_stock", merchant_name: "MSI", product_url: "https://www.msi.com/" },
+            { slug: "sony-wh-1000xm5", title: "Sony WH-1000XM5 Headphones", brand: "Sony", category: "Audio", description: "Premium headphones", images: ["https://i5.walmartimages.com/seo/Sony-WH-1000XM5-The-Best-Wireless-Noise-Canceling-Headphones-Silver_0de627ff-c101-463c-8958-fa565fb0e50a.8b05d95380294e43026de4071a873971.jpeg?odnHeight=768&odnWidth=768&odnBg=FFFFFF"], current_price: 399.99, currency: "USD", specs: {driver:"40mm",frequency_response:"4-40000Hz",noise_canceling:"ANC",battery:"8 hours",charging:"USB-C"}, rating: 4.8, review_count: 3421, availability: "in_stock", merchant_name: "Sony", product_url: "https://electronics.sony.com/" },
+            { slug: "bose-quietcomfort-ultra", title: "Bose QuietComfort Ultra Headphones", brand: "Bose", category: "Audio", description: "Luxury headphones", images: ["https://bose.com/quietcomfort-ultra.jpg"], current_price: 429.95, currency: "USD", specs: {driver:"Custom drivers",frequency_response:"20-20000Hz",noise_canceling:"Premium ANC",battery:"6 hours",charging:"USB-C"}, rating: 4.7, review_count: 2345, availability: "in_stock", merchant_name: "Bose", product_url: "https://www.bose.com/" },
+            { slug: "apple-airpods-pro-max", title: "Apple AirPods Pro Max", brand: "Apple", category: "Audio", description: "Spatial audio headphones", images: ["https://www.apple.com/newsroom/images/product/airpods/standard/Apple-AirPods-Max-hero-230912.jpg.large.jpg"], current_price: 549.00, currency: "USD", specs: {driver:"40mm Drivers",audio:"Spatial Audio",anc:"Active Noise Canceling",battery:"20 hours",charging:"USB-C"}, rating: 4.6, review_count: 1834, availability: "in_stock", merchant_name: "Apple Store", product_url: "https://www.apple.com/airpods-pro-max" },
+            { slug: "sennheiser-momentum-4", title: "Sennheiser MOMENTUM 4", brand: "Sennheiser", category: "Audio", description: "Premium sound", images: ["https://sennheiser.com/momentum-4.jpg"], current_price: 499.95, currency: "USD", specs: {driver:"42mm",frequency_response:"4-40000Hz",battery:"60 hours",charging:"USB-C",colors:"Black/White/Sand"}, rating: 4.5, review_count: 1567, availability: "in_stock", merchant_name: "Sennheiser", product_url: "https://www.sennheiser.com/" },
+            { slug: "lg-ultragear-gaming", title: "LG UltraGear 27GP950-B Gaming Monitor", brand: "LG", category: "Monitors", description: "Gaming monitor", images: ["https://gscs.lg.com/gscs/content/dam/lge/en/images/tvs/27gp950-b_front.jpg"], current_price: 699.99, currency: "USD", specs: {size:"27 inch",resolution:"4K UHD",panel:"IPS",refresh_rate:"144Hz",response_time:"1ms",hdr:"HDMI 2.1"}, rating: 4.7, review_count: 1456, availability: "in_stock", merchant_name: "LG", product_url: "https://www.lg.com/" },
+            { slug: "dell-ultrasharp-32", title: "Dell U3224DE UltraSharp Monitor", brand: "Dell", category: "Monitors", description: "Professional monitor", images: ["https://dell.com/ultrasharp-u3224de.jpg"], current_price: 3199.99, currency: "USD", specs: {size:"32 inch",resolution:"4K UHD",panel:"IPS",colors:"99.5% DCI-P3",ports:"Thunderbolt 3",stand:"Premium ergonomic"}, rating: 4.8, review_count: 923, availability: "in_stock", merchant_name: "Dell", product_url: "https://www.dell.com/" },
+            { slug: "asus-proart-24", title: "ASUS PA248QV ProArt Monitor", brand: "ASUS", category: "Monitors", description: "Professional monitor", images: ["https://asus.com/proart-pa248qv.jpg"], current_price: 499.99, currency: "USD", specs: {size:"24 inch",resolution:"WUXGA 1920x1200",panel:"IPS",colors:"99% sRGB",ports:"HDMI/DP/USB-C",warranty:"3 years"}, rating: 4.6, review_count: 745, availability: "in_stock", merchant_name: "ASUS", product_url: "https://www.asus.com/" }
+        ];
+
+        async function seedProducts() {
+            const btn = document.getElementById('seedBtn');
+            const status = document.getElementById('status');
+            const statusText = document.getElementById('statusText');
+            const progressBar = document.getElementById('progressBar');
+            const productsList = document.getElementById('productsList');
+            
+            btn.disabled = true;
+            status.className = 'status loading';
+            statusText.textContent = '⏳ Starting to seed products...';
+            productsList.innerHTML = '';
+            
+            try {
+                const batchSize = 5;
+                let inserted = 0;
+                
+                for (let i = 0; i < products.length; i += batchSize) {
+                    const batch = products.slice(i, i + batchSize);
+                    
+                    const response = await fetch(`${SUPABASE_URL}/rest/v1/products`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'apikey': SUPABASE_KEY,
+                            'Authorization': `Bearer ${SUPABASE_KEY}`
+                        },
+                        body: JSON.stringify(batch)
+                    });
+                    
+                    if (response.ok) {
+                        inserted += batch.length;
+                        batch.forEach(p => {
+                            const item = document.createElement('div');
+                            item.className = 'product-item success';
+                            item.textContent = p.title;
+                            productsList.appendChild(item);
+                        });
+                    } else {
+                        const error = await response.json();
+                        throw new Error(error.message || 'Failed to insert batch');
+                    }
+                    
+                    const progress = (inserted / products.length) * 100;
+                    progressBar.style.width = progress + '%';
+                    statusText.textContent = `✓ Inserted ${inserted} / ${products.length} products...`;
+                }
+                
+                progressBar.style.width = '100%';
+                status.className = 'status success';
+                statusText.innerHTML = `
+                    <strong>✅ Success!</strong><br>
+                    All ${products.length} products have been added to your database!<br>
+                    Refresh your browser to see the changes.
+                `;
+            } catch (error) {
+                status.className = 'status error';
+                statusText.innerHTML = `
+                    <strong>❌ Error:</strong><br>
+                    ${error.message}<br>
+                    <br>
+                    <small>Note: If you see an RLS policy error, you'll need to temporarily modify your Supabase RLS policies to allow product inserts. Please check your Supabase dashboard for the products table settings.</small>
+                `;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
